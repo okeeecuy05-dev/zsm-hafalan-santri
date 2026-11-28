@@ -1,7 +1,11 @@
 import sys
 import os
 
-# Trik agar Vercel bisa menemukan folder 'app' di luar folder 'api'
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.main import app
+from fastapi import FastAPI
+from app.main import app as zsm_app
+
+app = FastAPI()
+app.mount("/api/index", zsm_app)
+app.mount("/", zsm_app)

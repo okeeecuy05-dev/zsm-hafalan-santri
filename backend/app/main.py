@@ -37,7 +37,6 @@ app = FastAPI(
     title=settings.app_name, 
     version="2.0.0", 
     lifespan=lifespan,
-    root_path="/api/index"
 )
 @app.get("/")
 def read_root():
