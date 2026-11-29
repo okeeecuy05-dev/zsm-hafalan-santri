@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react"; // 1. Tambahkan import Suspense
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -7,7 +8,8 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { ProfilCapaian } from "@/components/profil/profil-capaian";
 import { StreakCard } from "@/components/streak/streak-card";
 
-export default function DetailSantriPage() {
+// 2. Ubah nama fungsi lama menjadi DetailSantriContent (hapus kata 'export default')
+function DetailSantriContent() {
   const { id } = useParams<{ id: string }>();
 
   return (
@@ -25,5 +27,14 @@ export default function DetailSantriPage() {
         </div>
       )}
     </AuthGuard>
+  );
+}
+
+// 3. Buat fungsi default baru yang membungkus fungsi di atas dengan Suspense
+export default function DetailSantriPage() {
+  return (
+    <Suspense fallback={<div>Memuat data...</div>}>
+      <DetailSantriContent />
+    </Suspense>
   );
 }
