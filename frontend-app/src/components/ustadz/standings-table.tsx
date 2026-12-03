@@ -1,6 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Check, Download, Eye, User } from "lucide-react";
+
+import { AksiButton, AksiLink } from "@/components/shared/aksi-button";
 import { INDIKATOR_META, STATUS_SESI_META } from "@/lib/dashboard";
 import { SESI_META, URUTAN_SESI } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -25,9 +27,10 @@ function SelBadge({ sel }: { sel: SelSesi }) {
 interface Props {
   baris: BarisSantri[];
   onBuka: (baris: BarisSantri) => void;
+  onUnduh: (baris: BarisSantri) => void;
 }
 
-export function StandingsTable({ baris, onBuka }: Props) {
+export function StandingsTable({ baris, onBuka, onUnduh }: Props) {
   if (baris.length === 0) {
     return (
       <p className="rounded-xl border border-dashed p-6 text-center text-sm text-slate-500">
@@ -38,7 +41,7 @@ export function StandingsTable({ baris, onBuka }: Props) {
 
   return (
     <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-[720px] text-left text-sm">
+      <table className="w-full min-w-[860px] text-left text-sm">
         <caption className="sr-only">Klasemen setoran harian santri</caption>
         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
           <tr>
@@ -88,21 +91,33 @@ export function StandingsTable({ baris, onBuka }: Props) {
                     {ind.label}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-right">
-                  {b.jumlah_sesi === 0 ? (
-                    <span className="text-slate-400" aria-label="Belum ada setoran">
-                      —
-                    </span>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant={perluValidasi ? "default" : "outline"}
-                      className={perluValidasi ? "bg-emerald-600 hover:bg-emerald-700" : undefined}
-                      onClick={() => onBuka(b)}
+                <td className="px-3 py-3">
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {b.jumlah_sesi > 0 && (
+                      <AksiButton
+                        varian={perluValidasi ? "primer" : "lembut"}
+                        ikon={perluValidasi ? Check : Eye}
+                        onClick={() => onBuka(b)}
+                      >
+                        {perluValidasi ? `Validasi (${b.menunggu_validasi})` : "Lihat"}
+                      </AksiButton>
+                    )}
+                    <AksiLink
+                      href={`/ustadz/santri/${b.santri_id}`}
+                      ikon={User}
+                      aria-label={`Profil ${b.nama_lengkap}`}
                     >
-                      {perluValidasi ? `Validasi (${b.menunggu_validasi})` : "Lihat"}
-                    </Button>
-                  )}
+                      Profil
+                    </AksiLink>
+                    <AksiButton
+                      varian="hantu"
+                      ikon={Download}
+                      aria-label={`Unduh laporan ${b.nama_lengkap}`}
+                      onClick={() => onUnduh(b)}
+                    >
+                      Unduh
+                    </AksiButton>
+                  </div>
                 </td>
               </tr>
             );

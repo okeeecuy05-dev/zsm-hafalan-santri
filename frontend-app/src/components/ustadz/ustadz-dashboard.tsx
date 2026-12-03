@@ -1,9 +1,9 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Download, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
+import { AksiButton, AksiLink } from "@/components/shared/aksi-button";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useKeluar } from "@/hooks/use-auth";
@@ -11,12 +11,12 @@ import { DASHBOARD_REFRESH_MS, useDashboardUstadz, useHalaqahList } from "@/hook
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cocokFilter, formatTanggalPanjang, type FilterStatus } from "@/lib/dashboard";
 import { tanggalLokal } from "@/lib/session";
-import { cn } from "@/lib/utils";
 import type { UserMe } from "@/types/auth";
 import type { BarisSantri } from "@/types/dashboard";
 
 import { AnalyticsPanel } from "./analytics-panel";
 import { DashboardFilters } from "./dashboard-filters";
+import { ExportDialog, type SantriTunggal } from "./export-dialog";
 import { StandingsTable } from "./standings-table";
 import { SummaryCards } from "./summary-cards";
 import { ValidationDialog } from "./validation-dialog";
@@ -34,6 +34,11 @@ export function UstadzDashboard({ user }: { user: UserMe }) {
   const [dialog, setDialog] = useState<{ santri: BarisSantri | null; open: boolean }>({
     santri: null,
     open: false,
+  });
+
+  const [ekspor, setEkspor] = useState<{ open: boolean; santri: SantriTunggal | null }>({
+    open: false,
+    santri: null,
   });
 
   const qTerpakai = useDebouncedValue(q.trim(), 300);
@@ -66,26 +71,28 @@ export function UstadzDashboard({ user }: { user: UserMe }) {
           <p className="text-sm text-slate-600">{formatTanggalPanjang(tanggal)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={dashboard.isFetching}
+          <AksiButton
+            ikon={RefreshCw}
+            memuat={dashboard.isFetching}
             onClick={() => dashboard.refetch()}
           >
-            <RefreshCw className={cn("mr-1.5 size-4", dashboard.isFetching && "animate-spin")} />
             Segarkan
-          </Button>
+          </AksiButton>
+          <AksiButton
+            varian="primer"
+            ikon={Download}
+            onClick={() => setEkspor({ open: true, santri: null })}
+          >
+            Unduh laporan
+          </AksiButton>
           {user.role === "admin" && (
-            <Link
-              href="/admin"
-              className="text-sm font-medium text-emerald-700 underline-offset-4 hover:underline"
-            >
+            <AksiLink href="/admin" varian="lembut" ikon={ShieldCheck}>
               Panel admin
-            </Link>
+            </AksiLink>
           )}
-          <Button variant="secondary" size="sm" onClick={keluar}>
+          <AksiButton varian="garis" ikon={LogOut} onClick={keluar}>
             Keluar
-          </Button>
+          </AksiButton>
         </div>
       </header>
 
@@ -139,11 +146,23 @@ export function UstadzDashboard({ user }: { user: UserMe }) {
           <StandingsTable
             baris={barisTampil}
             onBuka={(santri) => setDialog({ santri, open: true })}
+            onUnduh={(b) =>
+              setEkspor({ open: true, santri: { id: b.santri_id, nama: b.nama_lengkap } })
+            }
           />
         </>
       )}
 
       <AnalyticsPanel halaqahId={halaqahId || undefined} q={qTerpakai || undefined} />
+
+      <ExportDialog
+        open={ekspor.open}
+        onOpenChange={(open) => setEkspor((e) => ({ ...e, open }))}
+        halaqah={daftarHalaqah.data ?? []}
+        halaqahAwal={halaqahId || undefined}
+        qAwal={qTerpakai || undefined}
+        santri={ekspor.santri}
+      />
 
       <ValidationDialog
         santri={dialog.santri}

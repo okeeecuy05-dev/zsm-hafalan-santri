@@ -33,20 +33,15 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     await engine.dispose()
 
 
-app = FastAPI(
-    title=settings.app_name, 
-    version="2.0.0", 
-    lifespan=lifespan,
-)
-@app.get("/")
-def read_root():
-    return {"status": "ok", "message": "API ZSM Hafalan Santri Berjalan!"}
+app = FastAPI(title=settings.app_name, version="2.1.0", lifespan=lifespan)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 app.include_router(api_router)

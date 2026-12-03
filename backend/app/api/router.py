@@ -5,6 +5,7 @@ from app.api.routes import (
     analytics,
     auth,
     dashboard,
+    export,
     halaqah,
     santri,
     setoran,
@@ -21,4 +22,5 @@ api_router.include_router(setoran.router)
 api_router.include_router(streak.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(analytics.router)
+api_router.include_router(export.router)
 api_router.include_router(admin.router)

@@ -1,8 +1,10 @@
 "use client";
 
+import { Pencil, Target, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { AksiButton } from "@/components/shared/aksi-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -195,15 +197,15 @@ export function HalaqahManager() {
                   <td className="px-3 py-3 tabular-nums">{h.jumlah_santri}</td>
                   <td className="px-3 py-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
-                      <Button size="sm" variant="outline" onClick={() => setDialog({ jenis: "form", halaqah: h })}>
+                      <AksiButton ikon={Pencil} onClick={() => setDialog({ jenis: "form", halaqah: h })}>
                         Ubah
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => setDialog({ jenis: "target", halaqah: h })}>
+                      </AksiButton>
+                      <AksiButton varian="lembut" ikon={Target} onClick={() => setDialog({ jenis: "target", halaqah: h })}>
                         Target juz
-                      </Button>
-                      <Button size="sm" variant="outline" disabled={hapus.isPending} onClick={() => handleHapus(h)}>
+                      </AksiButton>
+                      <AksiButton varian="bahaya" ikon={Trash2} disabled={hapus.isPending} onClick={() => handleHapus(h)}>
                         Hapus
-                      </Button>
+                      </AksiButton>
                     </div>
                   </td>
                 </tr>

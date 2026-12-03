@@ -1,7 +1,9 @@
 "use client";
 
+import { LineChart } from "lucide-react";
 import Link from "next/link";
 
+import { AksiLink } from "@/components/shared/aksi-button";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAnalitikUstadz } from "@/hooks/use-profil";
@@ -138,12 +140,9 @@ export function AnalyticsPanel({ halaqahId, q }: { halaqahId?: string; q?: strin
                         <StatusBadge r={s} />
                       </td>
                       <td className="px-3 py-3 text-right">
-                        <Link
-                          href={`/ustadz/santri/${s.santri_id}`}
-                          className="text-sm font-medium text-emerald-700 underline-offset-4 hover:underline"
-                        >
+                        <AksiLink href={`/ustadz/santri/${s.santri_id}`} varian="lembut" ikon={LineChart}>
                           Lihat profil
-                        </Link>
+                        </AksiLink>
                       </td>
                     </tr>
                   ))}

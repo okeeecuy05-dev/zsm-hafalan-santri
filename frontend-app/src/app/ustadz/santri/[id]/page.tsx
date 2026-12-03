@@ -1,40 +1,56 @@
 "use client";
 
-import { Suspense } from "react"; // 1. Tambahkan import Suspense
-import Link from "next/link";
+import { Download } from "lucide-react";
 import { useParams } from "next/navigation";
+import { Suspense, useState } from "react"; // Tambahan: import Suspense
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { ProfilCapaian } from "@/components/profil/profil-capaian";
+import { AksiButton, AksiLink } from "@/components/shared/aksi-button";
 import { StreakCard } from "@/components/streak/streak-card";
+import { ExportDialog } from "@/components/ustadz/export-dialog";
+import { useProfil } from "@/hooks/use-profil";
 
-// 2. Ubah nama fungsi lama menjadi DetailSantriContent (hapus kata 'export default')
-function DetailSantriContent() {
-  const { id } = useParams<{ id: string }>();
+function DetailSantri({ id }: { id: string }) {
+  const profil = useProfil(id);
+  const [ekspor, setEkspor] = useState(false);
 
   return (
-    <AuthGuard roles={["ustadz", "admin"]}>
-      {() => (
-        <div className="mx-auto min-h-dvh w-full max-w-3xl space-y-5 bg-white px-4 pb-16 pt-4 sm:px-6">
-          <Link
-            href="/ustadz"
-            className="inline-block text-sm font-medium text-emerald-700 underline-offset-4 hover:underline"
-          >
-            ← Kembali ke dasbor
-          </Link>
-          <ProfilCapaian santriId={id} sudutPandang="ustadz" />
-          <StreakCard santriId={id} />
-        </div>
-      )}
-    </AuthGuard>
+    <div className="mx-auto min-h-dvh w-full max-w-3xl space-y-5 bg-white px-4 pb-16 pt-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <AksiLink href="/ustadz">← Kembali ke dasbor</AksiLink>
+        <AksiButton
+          varian="primer"
+          ikon={Download}
+          disabled={!profil.data}
+          onClick={() => setEkspor(true)}
+        >
+          Unduh laporan santri
+        </AksiButton>
+      </div>
+      <ProfilCapaian santriId={id} sudutPandang="ustadz" />
+      <StreakCard santriId={id} />
+      <ExportDialog
+        open={ekspor}
+        onOpenChange={setEkspor}
+        halaqah={[]}
+        santri={profil.data ? { id, nama: profil.data.nama_lengkap } : null}
+      />
+    </div>
   );
 }
 
-// 3. Buat fungsi default baru yang membungkus fungsi di atas dengan Suspense
+// 1. Ubah nama fungsi default yang lama menjadi DetailSantriPageContent
+function DetailSantriPageContent() {
+  const { id } = useParams<{ id: string }>();
+  return <AuthGuard roles={["ustadz", "admin"]}>{() => <DetailSantri id={id} />}</AuthGuard>;
+}
+
+// 2. Tambahkan fungsi default baru yang membungkus fungsi di atas dengan Suspense
 export default function DetailSantriPage() {
   return (
-    <Suspense fallback={<div>Memuat data...</div>}>
-      <DetailSantriContent />
+    <Suspense fallback={<div className="p-4 text-center">Memuat data...</div>}>
+      <DetailSantriPageContent />
     </Suspense>
   );
 }

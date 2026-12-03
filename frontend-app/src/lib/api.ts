@@ -35,7 +35,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function kirim(path: string, init?: RequestInit): Promise<Response> {
   const token = useAuthStore.getState().token;
   let res: Response;
   try {
@@ -73,8 +73,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, message);
   }
 
+  return res;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await kirim(path, init);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+async function unduh(path: string): Promise<Blob> {
+  return (await kirim(path)).blob();
 }
 
 function withQuery(path: string, params: Record<string, string | undefined>): string {
@@ -121,6 +130,26 @@ export const api = {
 
   validasiSetoran: (id: string, body: ValidasiInput) =>
     request<Setoran>(`/api/setoran/${id}/validasi`, { method: "PATCH", ...json(body) }),
+
+  // --- laporan hafalan yang dapat diunduh ---
+  unduhLaporan: (p: {
+    dari: string;
+    sampai: string;
+    format: "xlsx" | "csv";
+    halaqahId?: string;
+    santriId?: string;
+    q?: string;
+  }) =>
+    unduh(
+      withQuery("/api/export/hafalan", {
+        dari: p.dari,
+        sampai: p.sampai,
+        format: p.format,
+        halaqah_id: p.halaqahId,
+        santri_id: p.santriId,
+        q: p.q,
+      }),
+    ),
 
   // --- analitik & lencana (Fase 4) ---
   getAnalitikUstadz: (p: { halaqahId?: string; q?: string }) =>

@@ -1,8 +1,12 @@
 "use client";
 
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { AksiButton } from "@/components/shared/aksi-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FilterStatus } from "@/lib/dashboard";
+import { geserTanggal } from "@/lib/periode";
 import { cn } from "@/lib/utils";
 import type { Halaqah } from "@/types/dashboard";
 
@@ -52,16 +56,39 @@ export function DashboardFilters(p: Props) {
 
         <div className="space-y-1.5">
           <Label htmlFor="filter-tanggal">Tanggal</Label>
-          <Input
-            id="filter-tanggal"
-            type="date"
-            className="h-10"
-            value={p.tanggal}
-            max={p.maxTanggal}
-            onChange={(e) => {
-              if (e.target.value) p.onTanggalChange(e.target.value);
-            }}
-          />
+          <div className="flex items-center gap-1.5">
+            <AksiButton
+              ukuran="ikon"
+              ikon={ChevronLeft}
+              aria-label="Hari sebelumnya"
+              onClick={() => p.onTanggalChange(geserTanggal(p.tanggal, -1))}
+            />
+            <Input
+              id="filter-tanggal"
+              type="date"
+              className="h-10 min-w-0 flex-1"
+              value={p.tanggal}
+              max={p.maxTanggal}
+              onChange={(e) => {
+                if (e.target.value) p.onTanggalChange(e.target.value);
+              }}
+            />
+            <AksiButton
+              ukuran="ikon"
+              ikon={ChevronRight}
+              aria-label="Hari berikutnya"
+              disabled={p.tanggal >= p.maxTanggal}
+              onClick={() => p.onTanggalChange(geserTanggal(p.tanggal, 1))}
+            />
+            <AksiButton
+              varian="lembut"
+              ikon={CalendarDays}
+              disabled={p.tanggal === p.maxTanggal}
+              onClick={() => p.onTanggalChange(p.maxTanggal)}
+            >
+              Hari ini
+            </AksiButton>
+          </div>
         </div>
 
         {tampilHalaqah && (

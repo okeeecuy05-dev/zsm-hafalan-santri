@@ -231,10 +231,18 @@ def susun_ringkasan(
 
 # ---------- akses database ----------
 async def muat_log_ziadah(
-    db: AsyncSession, santri_ids: Sequence[uuid.UUID]
+    db: AsyncSession, santri_ids: Sequence[uuid.UUID], sampai: date | None = None
 ) -> dict[uuid.UUID, list[LogZiadah]]:
+    """Ziadah terverifikasi per santri. `sampai` (opsional) membatasi riwayat hingga tanggal tsb (inklusif)."""
     if not santri_ids:
         return {}
+    kondisi = [
+        SetoranLog.santri_id.in_(list(santri_ids)),
+        SetoranLog.tipe_sesi == TipeSesi.ZIADAH,
+        SetoranLog.status == StatusSetoran.VERIFIED,
+    ]
+    if sampai is not None:
+        kondisi.append(SetoranLog.tanggal <= sampai)
     hasil = await db.execute(
         select(
             SetoranLog.santri_id,
@@ -243,11 +251,7 @@ async def muat_log_ziadah(
             SetoranLog.ayat_awal,
             SetoranLog.surah_akhir,
             SetoranLog.ayat_akhir,
-        ).where(
-            SetoranLog.santri_id.in_(list(santri_ids)),
-            SetoranLog.tipe_sesi == TipeSesi.ZIADAH,
-            SetoranLog.status == StatusSetoran.VERIFIED,
-        )
+        ).where(*kondisi)
     )
     peta: dict[uuid.UUID, list[LogZiadah]] = defaultdict(list)
     for r in hasil.all():

@@ -4,6 +4,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { RatingStars } from "@/components/shared/rating-stars";
+import { Check } from "lucide-react";
+
+import { AksiButton, AksiLink } from "@/components/shared/aksi-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,17 +93,16 @@ function ReviewItem({ setoran }: { setoran: Setoran }) {
         />
       </div>
 
-      <Button
-        className="w-full bg-emerald-600 hover:bg-emerald-700"
-        disabled={validasi.isPending}
+      <AksiButton
+        varian="primer"
+        ukuran="md"
+        ikon={Check}
+        memuat={validasi.isPending}
+        className="w-full"
         onClick={simpan}
       >
-        {validasi.isPending
-          ? "Menyimpan…"
-          : terverifikasi
-            ? "Perbarui validasi"
-            : "✅ Tandai Terverifikasi"}
-      </Button>
+        {validasi.isPending ? "Menyimpan…" : terverifikasi ? "Perbarui validasi" : "Tandai Terverifikasi"}
+      </AksiButton>
     </li>
   );
 }
@@ -147,6 +149,10 @@ function DialogBody({ santri, tanggal }: { santri: BarisSantri; tanggal: string 
           <ReviewItem key={s.id} setoran={s} />
         ))}
       </ul>
+
+      <AksiLink href={`/ustadz/santri/${santri.santri_id}`} className="w-full">
+        Buka profil lengkap
+      </AksiLink>
     </>
   );
 }

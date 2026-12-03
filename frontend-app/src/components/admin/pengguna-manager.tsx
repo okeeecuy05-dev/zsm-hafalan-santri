@@ -1,8 +1,10 @@
 "use client";
 
+import { Ban, Link2, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { AksiButton } from "@/components/shared/aksi-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -175,24 +177,23 @@ export function PenggunaManager({ mode, penggunaSaatIniId, onTautan }: Props) {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
+                        <AksiButton
+                          ikon={Pencil}
                           onClick={() => setForm({ open: true, pengguna: p, roleBaru: p.role })}
                         >
                           Ubah
-                        </Button>
-                        <Button size="sm" variant="outline" disabled={diriSendiri || ganti.isPending} onClick={() => handleTautan(p)}>
+                        </AksiButton>
+                        <AksiButton varian="lembut" ikon={Link2} disabled={diriSendiri || ganti.isPending} onClick={() => handleTautan(p)}>
                           Tautan
-                        </Button>
+                        </AksiButton>
                         {p.punya_tautan && !diriSendiri && (
-                          <Button size="sm" variant="outline" disabled={cabut.isPending} onClick={() => handleCabut(p)}>
+                          <AksiButton ikon={Ban} disabled={cabut.isPending} onClick={() => handleCabut(p)}>
                             Cabut
-                          </Button>
+                          </AksiButton>
                         )}
-                        <Button size="sm" variant="outline" disabled={diriSendiri || hapus.isPending} onClick={() => handleHapus(p)}>
+                        <AksiButton varian="bahaya" ikon={Trash2} disabled={diriSendiri || hapus.isPending} onClick={() => handleHapus(p)}>
                           Hapus
-                        </Button>
+                        </AksiButton>
                       </div>
                     </td>
                   </tr>

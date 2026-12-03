@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { Download, LayoutDashboard, LogOut } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { AksiButton, AksiLink } from "@/components/shared/aksi-button";
+import { ExportDialog } from "@/components/ustadz/export-dialog";
+import { useHalaqahAdmin } from "@/hooks/use-admin";
 import { useKeluar } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import type { UserMe } from "@/types/auth";
@@ -24,6 +26,8 @@ export function AdminPanel({ user }: { user: UserMe }) {
   const keluar = useKeluar();
   const [tab, setTab] = useState<Tab>("santri");
   const [tautan, setTautan] = useState<TautanTampil | null>(null);
+  const [ekspor, setEkspor] = useState(false);
+  const halaqah = useHalaqahAdmin();
 
   return (
     <div className="space-y-5 pt-4">
@@ -32,13 +36,16 @@ export function AdminPanel({ user }: { user: UserMe }) {
           <p className="text-xs text-slate-500">Panel Admin</p>
           <h1 className="text-xl font-bold">{user.nama_lengkap}</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/ustadz" className="text-sm font-medium text-emerald-700 underline-offset-4 hover:underline">
+        <div className="flex flex-wrap items-center gap-2">
+          <AksiButton varian="primer" ikon={Download} onClick={() => setEkspor(true)}>
+            Unduh laporan
+          </AksiButton>
+          <AksiLink href="/ustadz" varian="lembut" ikon={LayoutDashboard}>
             Dasbor ustadz
-          </Link>
-          <Button variant="secondary" size="sm" onClick={keluar}>
+          </AksiLink>
+          <AksiButton ikon={LogOut} onClick={keluar}>
             Keluar
-          </Button>
+          </AksiButton>
         </div>
       </header>
 
@@ -76,6 +83,7 @@ export function AdminPanel({ user }: { user: UserMe }) {
       </div>
 
       <TautanDialog tampil={tautan} onClose={() => setTautan(null)} />
+      <ExportDialog open={ekspor} onOpenChange={setEkspor} halaqah={halaqah.data ?? []} />
     </div>
   );
 }
